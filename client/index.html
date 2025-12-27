@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>分享聊天室</title>
+        <link rel="stylesheet" href="css/styles.css" />
+    </head>
+    <body>
+        <!-- 连接状态指示器 -->
+        <div id="connection-status" class="connection-status">
+            <span class="status-dot"></span>
+            <span class="status-text">未连接</span>
+        </div>
+
+        <!-- 房间加入表单 -->
+        <div id="join-form-container" class="join-form-container">
+            <div class="join-form">
+                <h1>分享聊天室</h1>
+                <form id="join-room-form">
+                    <div class="form-group">
+                        <label for="room-id">房间 ID</label>
+                        <input
+                            type="text"
+                            id="room-id"
+                            name="roomId"
+                            placeholder="输入房间 ID 或留空创建新房间"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="user-name">您的昵称</label>
+                        <input
+                            type="text"
+                            id="user-name"
+                            name="userName"
+                            placeholder="输入您的昵称"
+                            required
+                            autocomplete="off"
+                        />
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        加入房间
+                    </button>
+                </form>
+
+                <!-- 历史房间列表 -->
+                <div id="rooms-list-container" class="rooms-list-container">
+                    <h3>可用房间</h3>
+                    <div id="rooms-list" class="rooms-list">
+                        <div class="rooms-loading">加载中...</div>
+                    </div>
+                    <button
+                        id="btn-refresh-rooms"
+                        class="btn btn-secondary"
+                        type="button"
+                    >
+                        刷新列表
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主聊天室界面 -->
+        <div id="chat-room" class="chat-room hidden">
+            <!-- 房间信息栏 -->
+            <div id="room-info-bar" class="room-info-bar hidden">
+                <div class="room-info-content">
+                    <span class="room-info-label">房间号:</span>
+                    <span id="room-id-display" class="room-id-display"></span>
+                    <button
+                        id="btn-copy-link"
+                        class="btn-copy-link"
+                        title="复制房间链接"
+                    >
+                        📋 复制链接
+                    </button>
+                </div>
+            </div>
+
+            <!-- 视频网格容器 -->
+            <div id="video-grid" class="video-grid">
+                <!-- 视频元素将动态添加 -->
+            </div>
+
+            <!-- 控制按钮栏 -->
+            <div class="controls-bar" role="toolbar" aria-label="房间控制">
+                <div class="controls-group" aria-label="媒体控制">
+                    <button id="btn-mute" class="control-btn" title="静音">
+                        <span class="icon icon-mic"></span>
+                        <span class="btn-label">静音</span>
+                    </button>
+                    <button id="btn-video" class="control-btn" title="关闭视频">
+                        <span class="icon icon-video"></span>
+                        <span class="btn-label">视频</span>
+                    </button>
+                </div>
+
+                <div class="controls-divider" aria-hidden="true"></div>
+
+                <div class="controls-group" aria-label="共享控制">
+                    <button
+                        id="btn-screen-share"
+                        class="control-btn"
+                        title="屏幕共享"
+                    >
+                        <span class="icon icon-screen"></span>
+                        <span class="btn-label">共享</span>
+                    </button>
+                    <button
+                        id="btn-screen-settings"
+                        class="control-btn control-btn-small"
+                        title="共享设置"
+                    >
+                        <span class="icon icon-settings"></span>
+                    </button>
+                </div>
+
+                <div class="controls-divider" aria-hidden="true"></div>
+
+                <div class="controls-group" aria-label="聊天与退出">
+                    <button id="btn-chat" class="control-btn" title="聊天">
+                        <span class="icon icon-chat"></span>
+                        <span class="btn-label">聊天</span>
+                    </button>
+                    <button
+                        id="btn-leave"
+                        class="control-btn control-btn-danger"
+                        title="离开房间"
+                    >
+                        <span class="icon icon-leave"></span>
+                        <span class="btn-label">离开</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 聊天面板 -->
+            <div id="chat-panel" class="chat-panel">
+                <div class="chat-header">
+                    <h3>聊天</h3>
+                    <button
+                        id="btn-close-chat"
+                        class="btn-close"
+                        title="关闭聊天"
+                    >
+                        &times;
+                    </button>
+                </div>
+                <div id="chat-messages" class="chat-messages">
+                    <!-- 聊天消息将动态添加 -->
+                </div>
+                <form id="chat-form" class="chat-input-form">
+                    <input
+                        type="text"
+                        id="chat-input"
+                        placeholder="输入消息..."
+                        autocomplete="off"
+                    />
+                    <button type="submit" class="btn btn-send">发送</button>
+                </form>
+            </div>
+
+            <!-- 参与者列表 -->
+            <div id="participants-panel" class="participants-panel hidden">
+                <div class="participants-header">
+                    <h3>参与者</h3>
+                    <button
+                        id="btn-close-participants"
+                        class="btn-close"
+                        title="关闭"
+                    >
+                        &times;
+                    </button>
+                </div>
+                <ul id="participants-list" class="participants-list">
+                    <!-- 参与者将动态添加 -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 通知容器 -->
+        <div id="notification-container" class="notification-container"></div>
+
+        <!-- 屏幕共享设置弹窗 -->
+        <div id="screen-share-settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>屏幕共享设置</h3>
+                    <button
+                        id="btn-close-settings"
+                        class="btn-close"
+                        title="关闭"
+                    >
+                        &times;
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="screen-resolution">分辨率</label>
+                        <select id="screen-resolution">
+                            <option value="720p">720p (1280×720)</option>
+                            <option value="1080p" selected>
+                                1080p (1920×1080)
+                            </option>
+                            <option value="1440p">1440p (2560×1440)</option>
+                            <option value="4k">4K (3840×2160)</option>
+                            <option value="auto">自动</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="screen-framerate">帧率</label>
+                        <select id="screen-framerate">
+                            <option value="5">5 FPS (低带宽)</option>
+                            <option value="15">15 FPS</option>
+                            <option value="30" selected>30 FPS</option>
+                            <option value="60">60 FPS (高流畅度)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="screen-bitrate">视频码率上限</label>
+                        <select id="screen-bitrate">
+                            <option value="auto" selected>
+                                自动（浏览器自适应）
+                            </option>
+                            <option value="500">500 kbps</option>
+                            <option value="1000">1000 kbps</option>
+                            <option value="2500">
+                                2500 kbps（推荐 1080p）
+                            </option>
+                            <option value="4000">4000 kbps</option>
+                            <option value="8000">8000 kbps（高画质）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="screen-audio" checked />
+                            <span class="checkbox-text">共享系统音频</span>
+                        </label>
+                        <p class="form-hint">
+                            共享标签页或应用程序的声音（仅部分浏览器支持）
+                        </p>
+                    </div>
+                    <p class="settings-note">
+                        注意：实际效果取决于您的屏幕、浏览器和网络条件
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-save-settings" class="btn btn-primary">
+                        保存设置
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 脚本 -->
+        <script src="/socket.io/socket.io.js"></script>
+        <script src="js/socket.js"></script>
+        <script src="js/webrtc.js"></script>
+        <script src="js/chat.js"></script>
+        <script src="js/ui.js"></script>
+        <script src="js/main.js"></script>
+    </body>
+</html>

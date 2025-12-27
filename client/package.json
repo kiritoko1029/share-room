@@ -1,0 +1,16 @@
+{
+  "name": "video-chat-room-client",
+  "version": "1.0.0",
+  "description": "Video chat room client application",
+  "scripts": {
+    "test": "jest",
+    "test:property": "jest --testPathPattern=property",
+    "lint": "eslint js/"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "fast-check": "^3.15.0"
+  }
+}
